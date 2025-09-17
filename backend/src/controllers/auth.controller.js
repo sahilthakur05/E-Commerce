@@ -3,7 +3,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 const registerUser = async (req, res) => {
-  const { fullName, email, password } = req.body;
+  const { fullName, email, password,role } = req.body;
 
   // user exist or not
 
@@ -24,11 +24,13 @@ const registerUser = async (req, res) => {
     fullName,
     email,
     password: passwordHashed,
+    role
   });
 
   const token = jwt.sign(
     {
       id: userCreation.id,
+
     },
     process.env.JWT_SECERET_TOKEN,
     { expiresIn: "7d" }
@@ -64,7 +66,9 @@ const loginUser = async (req, res) => {
     });
   }
 
-  const token = jwt.sign({ id: user.id }, process.env.JWT_SECERET_TOKEN,{ expiresIn: "7d" });
+  const token = jwt.sign({ id: user.id}, process.env.JWT_SECERET_TOKEN, {
+    expiresIn: "7d",
+  });
   res.cookie("token", token);
   res.status(200).json({
     message: "user log in successfully",
@@ -72,11 +76,25 @@ const loginUser = async (req, res) => {
       id: user.id,
       email: user.email,
       fullName: user.fullName,
+      role:user.role
     },
   });
+};
+
+const logoutUser = async (req, res) => {
+  try {
+    res.clearCookie("token");
+    return res.status(200).json({
+      message: "User logged out successfully",
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
 };
 
 module.exports = {
   registerUser,
   loginUser,
+  logoutUser
 };
